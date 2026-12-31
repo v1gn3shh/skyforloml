@@ -259,11 +259,11 @@ vec4 place(vec2 p){if(V.w>.5){float y=Q.x+(Q.x-p.y)*.40;p=vec2(p.x+(sin(y*.33+V.
  else{float f=h2(vec2(z.z*57.,floor(V.z*26.)));A=(smoothstep(.45,.05,r)*1.9+.2*exp(-r*r*6.))*step(.62,f)*(1.-q);k=mix(vec3(1.),col,.35);}
  A*=(1.-smoothstep(.82,1.,r))*veil(w+u*z.w*(K>4.5&&K<7.5?1.:0.));k*=A;gl_FragColor=vec4(k,max(k.r,max(k.g,k.b)));}`,['c','a','b','d','e']);
  /* the words: sparks that drift in, settle, shimmer, then fall away as glitter */
- const wrd=prog(VS.replace('attribute vec4 a,b,d,e;','attribute vec4 a,b;uniform vec4 F;').replace(/vec2 P\(float T\)\{.*?\}\n/s,'')+`varying vec2 u;varying vec4 z;varying vec2 w;void main(){float k=clamp((V.z-b.x)/1.05,0.,1.);if(V.z<b.x){gl_Position=vec4(2.,2.,2.,1.);return;}
- float e=1.-pow(1.-k,3.2),f=max(0.,V.z-F.x-b.y*.6),S=fract(b.y*7.31)-.5;vec2 v=a.zw-a.xy,p=a.xy+v*e+vec2(-v.y,v.x)*sin(k*3.1416)*(1.-k)*S*.55;p+=vec2(sin(f*1.5+b.y*40.)*5.*f*.5+S*9.*f,15.*f+9.*f*f);
+ const wrd=prog(VS.replace('attribute vec4 a,b,d,e;','attribute vec4 a,b;uniform vec4 F;').replace(/vec2 P\(float T\)\{.*?\}\n/s,'')+`varying vec2 u;varying vec4 z;varying vec2 w;void main(){float k=clamp((V.z-b.x)/1.9,0.,1.);if(V.z<b.x){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float e=1.-pow(1.-k,3.2),f=max(0.,V.z-F.x-b.y*1.7),S=fract(b.y*7.31)-.5;vec2 v=a.zw-a.xy,p=a.xy+v*e+vec2(-v.y,v.x)*sin(k*3.1416)*(1.-k)*S*.55;p+=vec2(sin(f*1.5+b.y*40.)*5.*f*.5+S*9.*f,15.*f+9.*f*f);
  float s=b.z*2.05*mix(1.2,1.,k)*(1.-.12*min(f,3.)),st=1.+min(f*2.4,7.);w=p;u=c;z=vec4(k,f,b.y,b.w);z.x=k;float sw=exp(-pow((a.z-F.y)/F.z,2.));z.w=b.w+sw*.49;p+=vec2(c.x*s/(1.+min(f,2.)*.9),c.y*s*st-s*(st-1.));gl_Position=place(p);}`,
  HEAD+VEIL.replace('(1.-Q.w*o.x*o.y)','1.')+`varying vec2 u;varying vec4 z;varying vec2 w;void main(){float f=z.y,hue=floor(z.w+.001),sw=(z.w-hue)*2.;vec2 o=u;float r=length(o);if(r>1.)discard;float tw=.74+.26*sin(V.z*3.1+z.z*90.)+.5*step(.965,h2(vec2(z.z*83.,floor(V.z*9.))));
- float gl=mix(1.,.25+1.9*pow(h2(vec2(z.z*47.,floor(V.z*14.))),3.),smoothstep(0.,.7,f));float A=(1.35*smoothstep(.30,.03,r)+.17*exp(-r*r*4.2))*tw*gl*mix(.30,1.,smoothstep(.35,1.,z.x))*(1.-smoothstep(.25,1.5,f))*(1.+sw*.9);
+ float gl=mix(1.,.25+1.9*pow(h2(vec2(z.z*47.,floor(V.z*14.))),3.),smoothstep(0.,.7,f));float A=(1.35*smoothstep(.30,.03,r)+.17*exp(-r*r*4.2))*tw*gl*mix(.30,1.,smoothstep(.35,1.,z.x))*(1.-smoothstep(.8,3.,f))*(1.+sw*.9);
  vec3 k=mix(hue<.5?vec3(1.,.74,.38):vec3(1.,.42,.46),hue<.5?vec3(1.,.95,.82):vec3(1.,.80,.79),clamp(smoothstep(.34,.04,r)*.9+sw*.2,0.,1.));A*=(1.-smoothstep(.8,1.,r))*veil(w);k*=A;gl_FragColor=vec4(k,max(k.r,max(k.g,k.b)));}`,['c','a','b']);
  if(!rib||!spr||!wrd)return null;
  const SEG=20,strip=g.createBuffer(),quad=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,strip);g.bufferData(g.ARRAY_BUFFER,new Float32Array(Array.from({length:SEG+1},(_,i)=>{const s=(i/SEG)**1.25;return[s,-1,s,1]}).flat()),g.STATIC_DRAW);g.bindBuffer(g.ARRAY_BUFFER,quad);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
@@ -287,10 +287,10 @@ vec4 place(vec2 p){if(V.w>.5){float y=Q.x+(Q.x-p.y)*.40;p=vec2(p.x+(sin(y*.33+V.
   live.push({A:buf(A),n:A.length/16,E:buf(E),m:E.length/16,tb,end:tb+(type==='willow'?6.6:6),clip:far?H*.615:H*.735,s:s*dim})}
  const at=i=>g.vertexAttribPointer(i+1,4,g.FLOAT,false,64,i*16);
  function draw(t){fit();g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);let lit=0;for(const b of live)if(t>b.tb)lit+=Math.exp(-(t-b.tb)*3.4)*b.s;lit=Math.min(1.5,lit);
-  const hush=words?Math.min(1,Math.max(0,(t-words.t)/.8))*(1-Math.min(1,Math.max(0,(t-words.fall)/.7)))*.8:0,bx=words?words.box:[0,0,0,0];
+  const hush=words?Math.min(1,Math.max(0,(t-words.t)/1.6))*(1-Math.min(1,Math.max(0,(t-words.fall)/1.2)))*.8:0,bx=words?words.box:[0,0,0,0];
   for(const mir of [1,0]){for(const [P,own,cnt,geo,len] of [[spr,'E','m',quad,4],[rib,'A','n',strip,SEG*2+2],[spr,'A','n',quad,4]]){g.useProgram(P.p);g.uniform4f(P.u.V,W,H,t,mir);g.uniform4fv(P.u.box,bx);
      for(const b of live){g.uniform4f(P.u.Q,H*.74,b.clip,lit,hush);g.bindBuffer(g.ARRAY_BUFFER,geo);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,b[own]);for(let i=0;i<4;i++)at(i);ix.drawArraysInstancedANGLE(g.TRIANGLE_STRIP,0,len,b[cnt])}}
-   if(words&&t>words.t&&t<words.fall+5.6){g.useProgram(wrd.p);g.uniform4f(wrd.u.V,W,H,t,mir);g.uniform4f(wrd.u.Q,H*.74,H*.735,lit,0);g.uniform4fv(wrd.u.box,bx);const p=(t-words.t-1.7)/1.2;g.uniform4f(wrd.u.F,words.fall,W*(-.2+p*1.4),W*.09,0);
+   if(words&&t>words.t&&t<words.fall+5.6){g.useProgram(wrd.p);g.uniform4f(wrd.u.V,W,H,t,mir);g.uniform4f(wrd.u.Q,H*.74,H*.735,lit,0);g.uniform4fv(wrd.u.box,bx);const p=(t-words.t-2.9)/1.7;g.uniform4f(wrd.u.F,words.fall,W*(-.2+p*1.4),W*.09,0);
     g.bindBuffer(g.ARRAY_BUFFER,quad);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,words.b);g.vertexAttribPointer(1,4,g.FLOAT,false,32,0);g.vertexAttribPointer(2,4,g.FLOAT,false,32,16);ix.drawArraysInstancedANGLE(g.TRIANGLE_STRIP,0,4,words.n)}}}
  function step(ms){if(!on)return;requestAnimationFrame(step);const t=ms/1000-t0,dt=ms-last;last=ms;
   while(plan.length&&plan[0].t-1.3<=t){const p=plan.shift();if(t<p.t+.4)shell(p,Math.max(p.t,t+.02))}
@@ -300,18 +300,21 @@ vec4 place(vec2 p){if(V.w>.5){float y=Q.x+(Q.x-p.y)*.40;p=vec2(p.x+(sin(y*.33+V.
   rows.forEach((s,r)=>{const o=document.createElement('canvas'),c=o.getContext('2d',{willReadFrequently:true}),f=z=>`400 ${z}px "Yeseva One",Georgia,serif`,D2=2;o.width=W*D2;o.height=Math.ceil(rh*D2);c.scale(D2,D2);c.font=f(100);const z=Math.min(rh*.93,W*.86/c.measureText(s).width*100);c.font=f(z);c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,rh*.52);
    const px=c.getImageData(0,0,o.width,o.height).data,st=Math.max(1.9,z/36),y0=top+r*rh,pink=r===rows.length-1;
    for(let y=st/2,j=0;y<rh;y+=st*.87,j++)for(let x=(j%2)*st/2;x<W;x+=st)if(px[((y*D2|0)*o.width+(x*D2|0))*4+3]>110){const tx=x+(R()-.5)*st*.45,ty=y0+y+(R()-.5)*st*.45,a=R()*6.28,m=rr(.25,1)*U*.5;L=Math.min(L,tx);X=Math.max(X,tx);T=Math.min(T,ty);Y=Math.max(Y,ty);
-     D.push(W/2+(tx-W/2)*.55+Math.cos(a)*m,H*.2+Math.sin(a)*m*.6-rr(0,30),tx,ty,tw+r*.16+tx/W*.28+R()*.25,R(),st*rr(.8,1.3),pink?1:0)}});
+     D.push(W/2+(tx-W/2)*.55+Math.cos(a)*m,H*.2+Math.sin(a)*m*.6-rr(0,30),tx,ty,tw+r*.55+tx/W*.9+R()*.55,R(),st*rr(.8,1.3),pink?1:0)}});
   words={b:buf(D),n:D.length/8,t:tw,fall,box:[L,T,X,Y]}}
  function start(ms){fit();for(const b of live){g.deleteBuffer(b.A);g.deleteBuffer(b.E)}live=[];if(words)g.deleteBuffer(words.b);words=null;endless=null;t0=ms/1000;last=ms;cv.style.opacity=1;if(!on){on=true;requestAnimationFrame(step)}}
  function stop(){on=false;plan=[];endless=null;if(!lost){for(const b of live){g.deleteBuffer(b.A);g.deleteBuffer(b.E)}live=[];if(words)g.deleteBuffer(words.b);words=null;g.clear(g.COLOR_BUFFER_BIT)}}
  return{stop,ok:()=>!lost,
-  /* a quick volley, the words burst out of it, then they rain away as her message comes up */
+  /* a held breath, a few single blooms, a build, the great volley, the words, a long golden fall */
   play(){start(performance.now());const S=(t,k,x,y,s,ink,core,far)=>({t,k,x,y,s,ink,core,far});plan=[
-    S(.75,'willow',.5,.2,1.3,'gold'),S(.9,'mum',.15,.3,.9,'champ','ice'),S(1.0,'mum',.86,.29,.9,'blush','champ'),S(1.2,'peony',.32,.42,.36,'pearl',0,1),S(1.3,'peony',.7,.43,.36,'ice',0,1),
-    S(2.7,'willow',.08,.3,.85,'gold'),S(3.0,'willow',.93,.28,.9,'champ'),S(3.7,'willow',.5,.1,1.0,'gold')];lettering(.6,3.55);return 5000},
+    S(1.7,'mum',.5,.25,.82,'champ'),S(3.0,'peony',.24,.33,.6,'pearl','blush'),S(3.7,'peony',.77,.21,.68,'blush','pearl'),
+    S(4.7,'mum',.34,.17,.78,'ice','pearl'),S(5.0,'mum',.86,.37,.42,'gold',0,1),S(5.4,'peony',.66,.31,.8,'blush','champ'),S(5.8,'willow',.2,.24,.86,'gold'),S(6.1,'peony',.48,.41,.36,'pearl',0,1),S(6.4,'mum',.8,.18,.88,'pearl','ice'),
+    S(7.15,'peony',.1,.42,.34,'champ',0,1),S(7.23,'peony',.3,.38,.36,'blush',0,1),S(7.31,'peony',.5,.36,.38,'pearl',0,1),S(7.39,'peony',.7,.38,.36,'ice',0,1),S(7.47,'peony',.9,.42,.34,'champ',0,1),
+    S(7.9,'willow',.5,.19,1.4,'gold'),S(8.15,'mum',.16,.28,.95,'champ','ice'),S(8.3,'mum',.85,.28,.95,'champ','blush'),S(8.6,'peony',.35,.13,.75,'pearl','blush'),S(8.75,'peony',.68,.14,.75,'ice','pearl'),
+    S(10.6,'willow',.24,.17,1.0,'gold'),S(11.7,'willow',.78,.16,1.0,'champ'),S(12.5,'mum',.9,.45,.36,'pearl',0,1),S(12.9,'willow',.08,.3,.95,'gold'),S(14.3,'willow',.5,.15,1.35,'gold'),S(14.9,'willow',.16,.26,.9,'champ'),S(15.2,'willow',.85,.24,1.0,'gold')];lettering(8.7,14.4);return 17400},
   /* once her message is up: one unhurried bloom after another, for as long as she stays */
-  forever(spot){if(lost)return;let next=0,n=0,from=0;const kinds=['willow','mum','peony','mum','willow','peony'],inks=['gold','champ','pearl','blush','ice'];
-   endless=t=>{if(!from){from=t;next=t-1}const big=t-from<11;if(t<next||live.length>(big?10:7))return;const far=R()<(big?.3:.38),k=far?(R()<.5?'mum':'peony'):kinds[n++%6],i=k==='willow'?inks[R()*2|0]:inks[R()*5|0],[x,y]=spot();shell({k,x,y,s:far?rr(.32,.46):big?rr(.7,1.05):rr(.55,.85),ink:i,core:R()<.55?inks[2+(R()*3|0)]:0,far},t+1.3);next=t+(big?rr(.28,.75):rr(.75,1.9))}}}})();
+  forever(spot){if(lost)return;let next=0,n=0;const kinds=['willow','mum','peony','mum','willow','peony'],inks=['gold','champ','pearl','blush','ice'];
+   endless=t=>{if(!next)next=t+.2;if(t<next||live.length>7)return;const far=R()<.38,k=far?(R()<.5?'mum':'peony'):kinds[n++%6],i=k==='willow'?inks[R()*2|0]:inks[R()*5|0],[x,y]=spot();shell({k,x,y,s:far?rr(.32,.46):rr(.55,.85),ink:i,core:R()<.55?inks[2+(R()*3|0)]:0,far},t+1.3);next=t+rr(.75,1.9)}}}})();
 function go(s){if(finale)finale.stop();timers.forEach(clearTimeout);clearTimeout(more);timers=[];P=[];wish=null;S.stage=s;const words=s==='end'&&!calm;document.body.dataset.s=words?'wish':s;if(B)B.stage(s);stages.forEach(i=>$(i).hidden=i!==s||words);scrollTo(0,0);if(s==='scratch')foil();if(words){const film=finale&&finale.ok();const T=film?finale.play():spell()+900;/* the moon is up by the time her message is */timers.push(setTimeout(()=>document.body.dataset.s='end',T-1500),setTimeout(()=>{$('end').hidden=false;film&&finale.ok()?finale.forever(spot):forever()},T))}}
 
 /* stars on a heart */
